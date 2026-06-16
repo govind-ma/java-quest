@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Quest — Internship OS</title>
+  <meta name="description" content="Gamified Java learning tracker. Level up your skills. Earn your internship." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js for stats -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Marked.js for markdown in notes -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@9.1.0/marked.min.js"></script>
+  <!-- Highlight.js for code preview -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/base16/monokai.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Background Scanline Overlay -->
+  <div id="scanlines" aria-hidden="true"></div>
+
+  <!-- ── AUTH CONTAINER ─────────────────────────────────────── -->
+  <div id="auth-container" class="hidden">
+
+    <!-- LOGIN VIEW -->
+    <div id="login-view" class="auth-panel">
+      <div class="auth-logo">
+        <div class="logo-icon">⚡</div>
+        <h1 class="logo-text">JAVA<span class="accent">QUEST</span></h1>
+        <p class="logo-sub">INTERNSHIP OS v1.0</p>
+      </div>
+
+      <div class="auth-quote" id="auth-quote">
+        "Your future self is watching. Don't let him down."
+      </div>
+
+      <form id="login-form" class="auth-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="login-username">USERNAME</label>
+          <input type="text" id="login-username" class="form-input" placeholder="ENTER CALLSIGN" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">PASSWORD</label>
+          <input type="password" id="login-password" class="form-input" placeholder="ENTER PASSCODE" autocomplete="current-password" required />
+        </div>
+        <div id="login-error" class="error-box hidden"></div>
+        <button type="submit" class="btn-primary btn-full" id="login-btn">
+          <span class="btn-text">AUTHENTICATE</span>
+          <span class="btn-loader hidden">CONNECTING...</span>
+        </button>
+      </form>
+
+      <div class="auth-switch">
+        <span>New operative?</span>
+        <button class="link-btn" onclick="App.showView('register')">CREATE ACCOUNT</button>
+      </div>
+    </div>
+
+    <!-- REGISTER VIEW -->
+    <div id="register-view" class="auth-panel hidden">
+      <div class="auth-logo">
+        <div class="logo-icon">⚡</div>
+        <h1 class="logo-text">JAVA<span class="accent">QUEST</span></h1>
+        <p class="logo-sub">OPERATIVE REGISTRATION</p>
+      </div>
+
+      <form id="register-form" class="auth-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="reg-display">DISPLAY NAME</label>
+          <input type="text" id="reg-display" class="form-input" placeholder="YOUR NAME" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-username">USERNAME</label>
+          <input type="text" id="reg-username" class="form-input" placeholder="CHOOSE CALLSIGN" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">PASSWORD</label>
+          <input type="password" id="reg-password" class="form-input" placeholder="CHOOSE PASSCODE" autocomplete="new-password" required />
+        </div>
+        <div id="register-error" class="error-box hidden"></div>
+        <button type="submit" class="btn-primary btn-full" id="register-btn">
+          <span class="btn-text">ENLIST NOW</span>
+          <span class="btn-loader hidden">CREATING...</span>
+        </button>
+      </form>
+
+      <div class="auth-switch">
+        <span>Already enlisted?</span>
+        <button class="link-btn" onclick="App.showView('login')">SIGN IN</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── SETUP WIZARD ───────────────────────────────────────── -->
+  <div id="setup-wizard" class="overlay-fullscreen hidden">
+    <div class="wizard-panel">
+      <div class="wizard-step" id="wizard-step-1">
+        <div class="wizard-header">
+          <div class="wizard-icon">🎯</div>
+          <h2 class="wizard-title">WELCOME, OPERATIVE</h2>
+          <p class="wizard-sub">Your mission to get a Java backend internship starts NOW.</p>
+        </div>
+        <div class="wizard-body">
+          <div class="form-group">
+            <label class="form-label">WHAT SHOULD WE CALL YOU?</label>
+            <input type="text" id="wizard-name" class="form-input" placeholder="YOUR NAME" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">WHICH WEEK OF THE ROADMAP ARE YOU ON?</label>
+            <select id="wizard-week" class="form-select">
+              <option value="1">Week 1 — Starting fresh (OOP Basics)</option>
+              <option value="2">Week 2 — OOP Deep Dive</option>
+              <option value="3">Week 3 — Collections Framework</option>
+              <option value="4">Week 4 — Exception Handling + Strings</option>
+              <option value="5">Week 5 — Java 8 Features</option>
+              <option value="6">Week 6 — Phase 1 Revision</option>
+              <option value="7">Week 7 — SQL Basics</option>
+              <option value="8">Week 8 — SQL Advanced + JDBC</option>
+              <option value="9">Week 9 — Git + GitHub Profile</option>
+              <option value="10">Week 10 — Spring Core Concepts</option>
+              <option value="11">Week 11 — Spring Boot First Project</option>
+              <option value="12">Week 12 — Spring Boot Service Layer</option>
+              <option value="13">Week 13 — Spring Data JPA</option>
+              <option value="14">Week 14 — JPA Relationships</option>
+              <option value="15">Week 15 — Validation + Exception Handling</option>
+              <option value="16">Week 16 — DTOs + Clean Architecture</option>
+              <option value="17">Week 17 — Spring Security + JWT</option>
+              <option value="18">Week 18 — Phase 3 Full CRUD API</option>
+              <option value="19">Week 19 — Project 1 Planning</option>
+              <option value="20">Week 20 — Project 1 Building</option>
+              <option value="21">Week 21 — Project 1 Tests</option>
+              <option value="22">Week 22 — Project 1 Deploy</option>
+              <option value="23">Week 23 — Project 2 Planning</option>
+              <option value="24">Week 24 — Project 2 Building</option>
+              <option value="25">Week 25 — Project 2 Deploy</option>
+              <option value="26">Week 26 — Polish Phase</option>
+              <option value="27">Week 27 — Resume Build</option>
+              <option value="28">Week 28 — Start Applying</option>
+              <option value="29">Week 29 — Technical Interview Prep</option>
+              <option value="30">Week 30 — HR Prep + Apply</option>
+              <option value="31">Week 31 — Aptitude Prep</option>
+              <option value="32">Week 32 — Keep Applying</option>
+              <option value="33">Week 33 — Final Revision</option>
+              <option value="34">Week 34 — Buffer Week</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="App.completeSetup()">INITIALIZE MISSION ⚡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── LEVEL UP OVERLAY ───────────────────────────────────── -->
+  <div id="levelup-overlay" class="overlay-fullscreen hidden" onclick="App.closeLevelUp()">
+    <div class="levelup-content" onclick="event.stopPropagation()">
+      <div class="levelup-particles" id="levelup-particles"></div>
+      <div class="levelup-badge-ring">
+        <div class="levelup-badge">
+          <span class="levelup-label">LEVEL UP!</span>
+          <span class="levelup-number" id="levelup-number">5</span>
+        </div>
+      </div>
+      <div class="levelup-title" id="levelup-title">STACK BUILDER</div>
+      <div class="levelup-desc" id="levelup-desc">A new rank achieved. Keep pushing.</div>
+      <div class="levelup-xp" id="levelup-xp">+50 XP</div>
+      <button class="btn-primary levelup-btn" onclick="App.closeLevelUp()">CONTINUE MISSION ⚡</button>
+    </div>
+  </div>
+
+  <!-- ── ACHIEVEMENT NOTIFICATION ──────────────────────────── -->
+  <div id="achievement-notif" class="achievement-notif" aria-live="polite">
+    <div class="achievement-icon-wrap" id="ach-icon">🏆</div>
+    <div class="achievement-info">
+      <div class="achievement-label">ACHIEVEMENT UNLOCKED</div>
+      <div class="achievement-title" id="ach-title">Seven Day Soldier</div>
+      <div class="achievement-desc" id="ach-desc">7 day streak achieved</div>
+    </div>
+    <div class="achievement-xp" id="ach-xp">+75 XP</div>
+  </div>
+
+  <!-- ── MAIN APP ───────────────────────────────────────────── -->
+  <div id="app-container" class="hidden">
+
+    <!-- SIDEBAR NAV -->
+    <nav id="sidebar" class="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon-sm">⚡</span>
+        <span class="logo-name">JAVA<span class="accent">QUEST</span></span>
+      </div>
+
+      <div class="sidebar-player">
+        <div class="player-avatar" id="nav-avatar">RD</div>
+        <div class="player-info">
+          <div class="player-name" id="nav-name">Dev</div>
+          <div class="player-title" id="nav-title">ROOKIE DEV</div>
+        </div>
+        <div class="player-level" id="nav-level">Lv.1</div>
+      </div>
+
+      <div class="xp-bar-wrap">
+        <div class="xp-bar-track">
+          <div class="xp-bar-fill" id="nav-xp-bar" style="width:0%"></div>
+        </div>
+        <div class="xp-bar-label">
+          <span id="nav-xp-current">0</span> / <span id="nav-xp-max">200</span> XP
+        </div>
+      </div>
+
+      <ul class="nav-links">
+        <li><a href="#dashboard"  class="nav-link" data-view="dashboard">  <span class="nav-icon">⌂</span> HQ DASHBOARD</a></li>
+        <li><a href="#attendance" class="nav-link" data-view="attendance"> <span class="nav-icon">◉</span> ATTENDANCE</a></li>
+        <li><a href="#tasks"      class="nav-link" data-view="tasks">      <span class="nav-icon">◈</span> MISSION BOARD</a></li>
+        <li><a href="#upload"     class="nav-link" data-view="upload">     <span class="nav-icon">↑</span> CODE VAULT</a></li>
+        <li><a href="#stats"      class="nav-link" data-view="stats">      <span class="nav-icon">▦</span> INTEL & STATS</a></li>
+        <li><a href="#notes"      class="nav-link" data-view="notes">      <span class="nav-icon">✎</span> FIELD NOTES</a></li>
+        <li><a href="#settings"   class="nav-link" data-view="settings">   <span class="nav-icon">⚙</span> SETTINGS</a></li>
+      </ul>
+
+      <div class="sidebar-streak">
+        <div class="streak-icon" id="nav-streak-icon">🔥</div>
+        <div class="streak-info">
+          <div class="streak-count" id="nav-streak">0</div>
+          <div class="streak-label">DAY STREAK</div>
+        </div>
+      </div>
+
+      <button class="btn-logout" id="logout-btn" onclick="App.logout()">◀ DISCONNECT</button>
+    </nav>
+
+    <!-- HAMBURGER (mobile) -->
+    <button class="hamburger" id="hamburger-btn" onclick="App.toggleSidebar()" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <!-- MAIN CONTENT AREA -->
+    <main id="main-content" class="main-content">
+      <div class="loading-screen">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">LOADING MISSION DATA...</div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ── TOAST CONTAINER ────────────────────────────────────── -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
